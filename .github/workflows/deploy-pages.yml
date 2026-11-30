@@ -104,6 +104,7 @@ jobs:
           fi
           cp -R vendor dist/vendor
           cp -R seating-chart-app/dist dist/seating-chart
+          cp -R gallery dist/gallery
       - name: Generate runtime config
         env:
           SITE_REGISTRY_PAGE_URL: ${{ vars.SITE_REGISTRY_PAGE_URL }}

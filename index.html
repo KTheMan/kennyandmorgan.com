@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Work+Sans:wght@300;400;500;600;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="gallery/gallery.css">
 </head>
 <body class="access-locked" data-access-level="locked">
 
@@ -41,6 +42,7 @@
                     <li class="access-conditional" data-access-visible="party"><a href="#wedding-party" class="nav-link">Wedding Party</a></li>
                     <li><a href="#registry" class="nav-link">Registry</a></li>
                     <li class="access-conditional" data-access-visible="admin"><a href="admin.html" class="nav-link">Admin</a></li>
+                    <li><a href="#gallery" class="nav-link">Gallery</a></li>
                     <li class="access-conditional" data-access-visible="admin"><a href="seating-chart/" class="nav-link">Seating Chart</a></li>
                 </ul>
                 <div class="nav-actions">
@@ -66,6 +68,7 @@
             <a href="#faqs" class="nav-link">FAQs</a>
             <a href="#wedding-party" class="nav-link access-conditional" data-access-visible="party">Party</a>
             <a href="#registry" class="nav-link">Registry</a>
+            <a href="#gallery" class="nav-link">Gallery</a>
             <a href="admin.html" class="nav-link access-conditional" data-access-visible="admin">Admin</a>
             <a href="seating-chart/" class="nav-link access-conditional" data-access-visible="admin">Seats</a>
         </div>
@@ -874,14 +877,49 @@
                 <div id="registryGrid" class="registry-grid" aria-live="polite"></div>
 
             </div>
+        <!-- ==================== GALLERY PAGE ==================== -->
+        <section id="gallery" class="page gallery-page dth-09 FSET-01 RSET-02 thin-weight white-classic-colors"
+            data-base-design-set="dth-09" data-font-set="FSET-01" data-radius-set="RSET-02"
+            data-weight-set="thin-weight" data-color-palette="white-classic-colors"
+            data-grid-desktop="0" data-grid-mobile="5" aria-labelledby="galleryTitle">
+            <div class="gallery-stream">
+                <header class="gallery-heading">
+                    <p class="gallery-eyebrow">Kenneth + Morgan</p>
+                    <h2 id="galleryTitle">Our wedding gallery.</h2>
+                    <p class="gallery-count">500 photographs &middot; September 12, 2026</p>
+                </header>
+                <div id="galleryGrid" class="photoGrid" role="list" aria-label="Wedding photographs"></div>
+                <p id="galleryStatus" class="sr-only" role="status" aria-live="polite"></p>
+                <noscript><p class="gallery-noscript">Enable JavaScript to browse all 500 photographs.</p></noscript>
+            </div>
+
+            <div id="galleryLightbox" class="gallery-lightbox" role="dialog" aria-modal="true"
+                aria-labelledby="galleryLightboxTitle" hidden>
+                <h2 id="galleryLightboxTitle" class="sr-only">Wedding photograph viewer</h2>
+                <div class="gallery-lightbox-bar">
+                    <span id="galleryLightboxCounter" class="gallery-lightbox-counter"></span>
+                    <a id="galleryDownload" class="gallery-lightbox-download" href="#" target="_blank" rel="noopener">Download original</a>
+                    <button id="galleryClose" class="gallery-icon-button gallery-close" type="button" aria-label="Close photo viewer">&times;</button>
+                </div>
+                <button id="galleryPrevious" class="gallery-icon-button gallery-previous" type="button" aria-label="Previous photograph">&#10094;</button>
+                <figure class="gallery-lightbox-figure">
+                    <img id="galleryLightboxImage" alt="">
+                    <figcaption id="galleryLightboxCaption"></figcaption>
+                </figure>
+                <button id="galleryNext" class="gallery-icon-button gallery-next" type="button" aria-label="Next photograph">&#10095;</button>
+            </div>
+        </section>
         </section>
 
     </main>
 
     <script src="vendor/leaflet/leaflet.js"></script>
     <script src="vendor/supabase/supabase.js"></script>
+    <script src="gallery/config.js"></script>
+    <script src="gallery/photos.js"></script>
     <script src="site-config.js"></script>
     <script src="data-client.js"></script>
     <script src="script.js"></script>
+    <script src="gallery/gallery.js"></script>
 </body>
 </html>

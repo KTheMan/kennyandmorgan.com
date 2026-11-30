@@ -242,3 +242,20 @@ npx http-server . -p 8000
 
 If Supabase is not the right fit, the best free-tier replacement is **Cloudflare
 Pages + Workers + D1**.
+
+## Cloudflare R2 gallery originals (free tier)
+
+- **Purpose**: Store the ~1.9 GB of full‑resolution wedding originals so they are served via a CDN without inflating the GitHub repository.
+- **Bucket**: Create a Cloudflare R2 bucket (e.g. `kennyandmorgan-photos`) in the same region as the custom domain.
+- **Custom domain**: Point `photos.kennyandmorgan.com` to the R2 bucket via a CNAME (Cloudflare DNS). This avoids the rate‑limited `r2.dev` domain.
+- **Free‑tier limits** (from Cloudflare pricing):
+  - 10 GB‑month storage – the current gallery uses ~1.9 GB, leaving ~8 GB for ~25 future additions.
+  - 1 M Class A operations / month – well under the expected thumbnail‑load traffic.
+  - 10 M Class B operations / month – sufficient for the IntersectionObserver‑based lazy loading.
+  - Egress to the public internet is **free**.
+- **Upload workflow**: Run `scripts/upload-gallery-r2.sh` (or the equivalent Node script) to push all 500 originals to the bucket and generate a `config.js` snippet with the correct `originalBaseUrl`.
+- **Fallback**: If R2 is unavailable, the site falls back to the GitHub Releases assets (which are manually uploaded). Update `gallery/config.js` `originalBaseUrl` to point at the Releases URL in that case.
+- **Reference URLs** (to be filled after bucket provisioning):
+  - Originals: `https://photos.kennyandmorgan.com/originals/{seq-id}.jpg`
+  - Thumbnails remain in `gallery/thumbs/` on GitHub Pages.
+

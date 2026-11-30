@@ -563,6 +563,8 @@ function initNavigation() {
         });
         document.getElementById(targetId)?.classList.add('active');
 
+        window.dispatchEvent(new CustomEvent('km:navigation', { detail: { targetId } }));
+
         // Scroll to top
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
