@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenneth + Morgan - Wedding Gallery</title>
+    <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+    <section id="gallery" class="page gallery-page" aria-labelledby="galleryTitle">
+        <div class="gallery-stream">
+            <header class="gallery-heading">
+                <p class="gallery-eyebrow">Kenneth + Morgan</p>
+                <h2 id="galleryTitle">Our wedding gallery.</h2>
+                <p class="gallery-count">500 photographs &middot; September 12, 2026</p>
+            </header>
+            <div id="galleryGrid" class="photoGrid" role="list" aria-label="Wedding photographs"></div>
+            <p id="galleryStatus" class="sr-only" role="status" aria-live="polite"></p>
+            <noscript><p class="gallery-noscript">Enable JavaScript to browse all 500 photographs.</p></noscript>
+        </div>
+
+        <div id="galleryLightbox" class="gallery-lightbox" role="dialog" aria-modal="true"
+            aria-labelledby="galleryLightboxTitle" hidden>
+            <h2 id="galleryLightboxTitle" class="sr-only">Wedding photograph viewer</h2>
+            <div class="gallery-lightbox-bar">
+                <span id="galleryLightboxCounter" class="gallery-lightbox-counter"></span>
+                <a id="galleryDownload" class="gallery-lightbox-download" href="#" target="_blank" rel="noopener">Download original</a>
+                <button id="galleryClose" class="gallery-icon-button gallery-close" type="button" aria-label="Close photo viewer">&times;</button>
+            </div>
+            <button id="galleryPrevious" class="gallery-icon-button gallery-previous" type="button" aria-label="Previous photograph">&#10094;</button>
+            <figure class="gallery-lightbox-figure">
+                <img id="galleryLightboxImage" alt="">
+                <figcaption id="galleryLightboxCaption"></figcaption>
+            </figure>
+            <button id="galleryNext" class="gallery-icon-button gallery-next" type="button" aria-label="Next photograph">&#10095;</button>
+        </div>
+    </section>
+
+    <script src="gallery/config.js"></script>
+    <script src="gallery/gallery.js"></script>
+</body>
+</html>
