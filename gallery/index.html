@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kenneth + Morgan - Wedding Gallery</title>
+    <style>body { visibility: hidden; }</style>
     <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
@@ -36,8 +37,32 @@
         </div>
     </section>
 
+    <script src="/site-config.js"></script>
+    <script src="/data-client.js"></script>
     <script src="config.js"></script>
     <script src="photos.js"></script>
     <script src="gallery.js"></script>
+    <script>
+    // Standalone gallery gate: same Supabase-provisioned session as the main
+    // site. No valid session -> back to the main page to unlock. Fail closed.
+    (function () {
+        function redirectToMainSite() { window.location.replace('/'); }
+        async function gateGallery() {
+            try {
+                const token = window.localStorage.getItem('km_access_token');
+                if (!token) { redirectToMainSite(); return; }
+                const session = await window.KMDataClient.getAccessSession(token);
+                if (!session || !session.success || !session.accessLevel || session.accessLevel === 'locked') {
+                    redirectToMainSite();
+                    return;
+                }
+                document.body.style.visibility = 'visible';
+            } catch (error) {
+                redirectToMainSite();
+            }
+        }
+        gateGallery();
+    })();
+    </script>
 </body>
 </html>
