@@ -7,9 +7,9 @@
             sessionTtlMs: 1000 * 60 * 60
         },
         localFallbackAccess: {
-            familyPassword: 'family123',
-            partyPassword: 'party123',
-            adminPassword: 'admin123'
+            familyPassword: '',
+            partyPassword: '',
+            adminPassword: ''
         }
     };
 
@@ -91,7 +91,7 @@
     }
 
     function isLocalhost() {
-        return ['localhost', '127.0.1'].includes(window.location.hostname);
+        return ['localhost', '127.0.0.1'].includes(window.location.hostname);
     }
 
     window.KMSiteConfig = {
