@@ -36,7 +36,7 @@
             return null;
         }
         if (!passwords.family && !passwords.party && !passwords.admin) {
-            return 'admin';
+            return null;
         }
         for (const level of [...ACCESS_LEVELS].reverse()) {
             const stored = passwords[level];

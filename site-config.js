@@ -7,9 +7,9 @@
             sessionTtlMs: 1000 * 60 * 60
         },
         localFallbackAccess: {
-            familyPassword: 'family123',
-            partyPassword: 'party123',
-            adminPassword: 'admin123'
+            familyPassword: '',
+            partyPassword: '',
+            adminPassword: ''
         }
     };
 

@@ -3,6 +3,9 @@
 
     const photos = (window.KM_GALLERY_PHOTOS || []).slice().sort((a, b) => a.sequence - b.sequence);
     const config = window.KM_GALLERY_CONFIG || {};
+    const scriptUrl = (document.currentScript && document.currentScript.src)
+        || new URL('gallery.js', document.baseURI).href;
+    const thumbsBaseUrl = new URL('thumbs/', scriptUrl).href;
     const grid = document.getElementById('galleryGrid');
     const lightbox = document.getElementById('galleryLightbox');
     if (!grid || !lightbox || !photos.length) return;
@@ -49,7 +52,7 @@
 
         const img = document.createElement('img');
         img.className = 'gallery-tile-image';
-        img.dataset.src = `gallery/thumbs/${encodedName(photo)}`;
+        img.dataset.src = `${thumbsBaseUrl}${encodedName(photo)}`;
         img.alt = `Kenny and Morgan wedding photograph ${photo.sequence}`;
         img.width = photo.width;
         img.height = photo.height;
