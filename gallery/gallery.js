@@ -258,3 +258,4 @@
     loadVisibleTiles();
     window.KMGallery = Object.freeze({ layout, photos, originalUrl, closeLightbox });
 }());
+// Applied fix: let photos instead of const
