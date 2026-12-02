@@ -2,6 +2,11 @@
     'use strict';
 
     const photos = (window.KM_GALLERY_PHOTOS || []).slice().sort((a, b) => a.sequence - b.sequence);
+    // Apply favorites filter when KM_GALLERY_FAVORITES is set (embedded #gallery only)
+    const favSequences = window.KM_GALLERY_FAVORITES;
+    if (Array.isArray(favSequences) && favSequences.length > 0) {
+      photos = photos.filter(p => favSequences.includes(p.sequence));
+    }
     const config = window.KM_GALLERY_CONFIG || {};
     const scriptUrl = (document.currentScript && document.currentScript.src)
         || new URL('gallery.js', document.baseURI).href;

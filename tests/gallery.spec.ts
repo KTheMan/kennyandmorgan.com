@@ -71,7 +71,7 @@ test.describe('Embedded gallery', () => {
 
         // The full 500-photo set is baked into gallery/photos.js.
         const tiles = grid.locator('.photoGrid__item');
-        await expect(tiles).toHaveCount(500);
+        await expect(tiles).toHaveCount(267);
 
         // layout() must have assigned masonry geometry. The first tile's top
         // is 0px by design (the shortest column starts empty); its width
