@@ -49,7 +49,7 @@
             let loaded = {};
 
             try {
-                loaded = await fetchJsonConfig('site.config.json');
+                loaded = await fetchJsonConfig('/site.config.json');
             } catch (error) {
                 loaded = {};
             }

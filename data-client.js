@@ -109,6 +109,8 @@
                     throw error;
                 }
             }
+        } else if (!canUseLocalFallback()) {
+            throw new Error('Supabase is not configured.');
         }
 
         const accessLevel = parseLocalToken(token);
@@ -136,6 +138,8 @@
                     throw error;
                 }
             }
+        } else if (!canUseLocalFallback()) {
+            throw new Error('Supabase is not configured.');
         }
 
         if (!parseLocalToken(token)) {
