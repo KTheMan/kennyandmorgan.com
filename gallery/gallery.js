@@ -169,7 +169,6 @@
         image.alt = `Kenny and Morgan wedding photograph ${photo.sequence}`;
         image.src = source;
         counter.textContent = `${activeIndex + 1} / ${photos.length}`;
-        caption.textContent = `${photo.name} · ${photo.width} × ${photo.height} original JPEG`;
         download.href = source;
         download.download = photo.name;
         download.setAttribute('aria-label', `Download original ${photo.name}`);
@@ -218,9 +217,7 @@
         if (!image.dataset.usedPreviewFallback && config.referencePreviewBaseUrl) {
             image.dataset.usedPreviewFallback = 'true';
             image.src = previewUrl(photo);
-            caption.textContent = `${photo.name} · Original unavailable; showing a 1600px preview. Use Download original to retry.`;
         } else {
-            caption.textContent = `${photo.name} · This photograph could not be loaded.`;
         }
     });
     closeButton.addEventListener('click', closeLightbox);
