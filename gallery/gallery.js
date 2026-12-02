@@ -245,13 +245,7 @@
         event.preventDefault();
     });
     window.addEventListener('resize', scheduleLayout);
-    window.addEventListener('km:navigation', () => {
-        scheduleLayout();
-        // After navigation to gallery section, force layout recalculation
-        setTimeout(() => {
-            layout();
-        }, 100);
-    });
+    window.addEventListener('km:navigation', scheduleLayout);
     if ('ResizeObserver' in window) new ResizeObserver(scheduleLayout).observe(grid);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleLayout(); });
 
