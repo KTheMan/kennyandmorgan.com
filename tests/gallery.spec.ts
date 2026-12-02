@@ -107,7 +107,7 @@ test.describe('Embedded gallery', () => {
             'src',
             new RegExp(`${ORIGINALS_HOST}/originals/1-2080070\\.jpg$`)
         );
-        await expect(page.locator('#galleryLightboxCounter')).toHaveText('1 / 500');
+        await expect(page.locator('#galleryLightboxCounter')).toHaveText('1 / 267');
 
         await expect(page.locator('#galleryDownload')).toHaveAttribute(
             'href',

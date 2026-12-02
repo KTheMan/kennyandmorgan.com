@@ -52,7 +52,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'gallery-tile';
-        button.setAttribute('aria-label', `Open photograph ${photo.sequence} of ${photos.length}`);
+        button.setAttribute('aria-label', `Open photograph ${index + 1} of ${photos.length}`);
         button.addEventListener('click', () => openLightbox(index));
 
         const img = document.createElement('img');
@@ -168,12 +168,12 @@
         delete image.dataset.usedPreviewFallback;
         image.alt = `Kenny and Morgan wedding photograph ${photo.sequence}`;
         image.src = source;
-        counter.textContent = `${photo.sequence} / ${photos.length}`;
+        counter.textContent = `${activeIndex + 1} / ${photos.length}`;
         caption.textContent = `${photo.name} · ${photo.width} × ${photo.height} original JPEG`;
         download.href = source;
         download.download = photo.name;
         download.setAttribute('aria-label', `Download original ${photo.name}`);
-        status.textContent = `Photograph ${photo.sequence} of ${photos.length}`;
+        status.textContent = `Photograph ${activeIndex + 1} of ${photos.length}`;
         previousButton.disabled = photos.length < 2;
         nextButton.disabled = photos.length < 2;
         preload((activeIndex + 1) % photos.length);
