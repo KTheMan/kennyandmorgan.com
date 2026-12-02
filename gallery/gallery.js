@@ -248,11 +248,8 @@
     window.addEventListener('km:navigation', () => {
         scheduleLayout();
         // After navigation to gallery section, force layout recalculation
-        // if clientWidth is still 0 after DOM settles
         setTimeout(() => {
-            if (grid.clientWidth === 0) {
-                layout();
-            }
+            layout();
         }, 100);
     });
     if ('ResizeObserver' in window) new ResizeObserver(scheduleLayout).observe(grid);
