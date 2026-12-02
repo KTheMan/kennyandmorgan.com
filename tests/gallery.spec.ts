@@ -2,195 +2,116 @@ import { test, expect } from '@playwright/test';
 
 const ACCESS_PASSWORD = process.env.ACCESS_PASSWORD_ADMIN || 'local-preview-password';
 
+// Empty supabase credentials keep data-client.js on its localhost-only local
+// fallback path (canUseLocalFallback), so the suite needs no network; the
+// mocked adminPassword is the credential the real login flow verifies.
+const MOCK_CONFIG = {
+    registryPageUrl: 'https://www.myregistry.com/giftlist/morganandkenny',
+    supabase: { url: '', anonKey: '', sessionTtlMs: 3600000 },
+    localFallbackAccess: {
+        familyPassword: '',
+        partyPassword: '',
+        adminPassword: ACCESS_PASSWORD
+    }
+};
+
+const ORIGINALS_HOST = 'photos.kennyandmorgan.com';
+
 async function unlock(page) {
-    await page.goto('/index.html');
+    await page.route('**/site.config.json', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(MOCK_CONFIG)
+        });
+    });
+    // Gallery originals live on Cloudflare R2; keep the suite hermetic.
+    await page.route(`https://${ORIGINALS_HOST}/**`, async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'image/gif',
+            body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64')
+        });
+    });
+
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#accessOverlay')).toBeVisible();
     await page.fill('#accessPassword', ACCESS_PASSWORD);
     await page.click('#accessForm button[type="submit"]');
     await expect(page.locator('#accessOverlay')).toBeHidden({ timeout: 5000 });
 }
 
-const MOCK_CONFIG = {
-    registryPageUrl: 'https://www.myregistry.com/giftlist/morganandkenny',
-    supabase: {
-        url: 'https://example.supabase.co',
-        anonKey: 'public-anon-key',
-        sessionTtlMs: 3600000
-    }
-};
+function galleryNavLink(page) {
+    return page.locator('.site-nav-desktop .nav-links a[href="#gallery"]');
+}
 
-const MOCK_PHOTOS = [
-    {
-        path: '001.jpg',
-        name: '001.jpg',
-        size: 123456,
-        url: 'https://example.supabase.co/storage/v1/object/sign/photos/001.jpg?token=abc123'
-    },
-    {
-        path: '002.jpg',
-        name: '002.jpg',
-        size: 234567,
-        caption: 'The day we got engaged',
-        url: 'https://example.supabase.co/storage/v1/object/sign/photos/002.jpg?token=def456'
-    },
-    {
-        path: '003.jpg',
-        name: '003.jpg',
-        size: 345678,
-        url: 'https://example.supabase.co/storage/v1/object/sign/photos/003.jpg?token=ghi789'
-    }
-];
-
-test.describe('Gallery', () => {
-    test('nav includes Gallery link', async ({ page }) => {
-        await page.route('**/site.config.json', async route => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify(MOCK_CONFIG)
-            });
-        });
-        await page.route('**/functions/v1/fetch-gallery', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, photos: MOCK_PHOTOS, count: MOCK_PHOTOS.length })
-            });
-        });
-
+test.describe('Embedded gallery', () => {
+    test('Gallery nav renders the 500-tile masonry grid', async ({ page }) => {
         await unlock(page);
 
-        const desktopLink = page.locator('.site-nav-desktop .nav-links a[href="#gallery"]');
+        // Both nav bars must reach the embedded gallery section.
+        const desktopLink = galleryNavLink(page);
         await expect(desktopLink).toHaveCount(1);
-        await expect(desktopLink).toContainText('Gallery');
-
         const mobileLink = page.locator('.site-nav-mobile-tabs a[href="#gallery"]');
         await expect(mobileLink).toHaveCount(1);
-        await expect(mobileLink).toContainText('Gallery');
+
+        await desktopLink.click();
+
+        // Regression: #gallery must be a direct .page sibling of #registry.
+        // While it nested inside #registry, navigate() activated the inner
+        // section but #registry stayed display:none, so the page stayed
+        // invisible, grid.clientWidth read 0, and every layout() path bailed.
+        const section = page.locator('#gallery');
+        await expect(section).toBeVisible();
+        expect(await section.evaluate((el) => el.classList.contains('active'))).toBe(true);
+
+        const grid = page.locator('#galleryGrid');
+        const gridSize = await grid.boundingBox();
+        expect(gridSize?.height ?? 0).toBeGreaterThan(0);
+
+        // The full 500-photo set is baked into gallery/photos.js.
+        const tiles = grid.locator('.photoGrid__item');
+        await expect(tiles).toHaveCount(500);
+
+        // layout() must have assigned masonry geometry. The first tile's top
+        // is 0px by design (the shortest column starts empty); its width
+        // proves layout ran, and a deep tile's top proves the columns stacked.
+        const first = tiles.first();
+        await expect
+            .poll(async () => await first.evaluate((el) => el.style.width))
+            .not.toBe('');
+        expect(await first.evaluate((el) => parseFloat(el.style.width))).toBeGreaterThan(0);
+        const last = tiles.nth(499);
+        await expect
+            .poll(async () => await last.evaluate((el) => el.style.top))
+            .not.toBe('');
+        expect(await last.evaluate((el) => parseFloat(el.style.top))).toBeGreaterThan(0);
+
+        // Lazy loading kicked in for the in-viewport tile.
+        await expect(first.locator('img.gallery-tile-image')).toHaveAttribute(
+            'src',
+            /\/gallery\/thumbs\/1-2080070\.jpg$/
+        );
     });
 
-    test('gallery grid renders photos and captions from fetch-gallery', async ({ page }) => {
-        await page.route('**/site.config.json', async route => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify(MOCK_CONFIG)
-            });
-        });
-        await page.route('**/functions/v1/fetch-gallery', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, photos: MOCK_PHOTOS, count: MOCK_PHOTOS.length })
-            });
-        });
-        await page.route('**/functions/v1/fetch-registry', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, items: [] })
-            });
-        });
-
+    test('tile click opens the lightbox pointed at the R2 original', async ({ page }) => {
         await unlock(page);
-        await page.click('a[href="#gallery"]');
+        await galleryNavLink(page).click();
         await expect(page.locator('#gallery')).toBeVisible();
 
-        const items = page.locator('#galleryGrid .gallery-item');
-        await expect(items).toHaveCount(3);
+        await page.locator('.photoGrid__item .gallery-tile').first().click();
 
-        await expect(items.nth(0)).toHaveAttribute('href', MOCK_PHOTOS[0].url);
-        await expect(items.nth(0).locator('.gallery-thumb')).toHaveAttribute('src', MOCK_PHOTOS[0].url);
-        await expect(items.nth(0).locator('.gallery-thumb')).toHaveAttribute('alt', '001.jpg');
+        const lightbox = page.locator('#galleryLightbox');
+        await expect(lightbox).toBeVisible();
+        await expect(page.locator('#galleryLightboxImage')).toHaveAttribute(
+            'src',
+            new RegExp(`${ORIGINALS_HOST}/originals/1-2080070\\.jpg$`)
+        );
+        await expect(page.locator('#galleryLightboxCounter')).toHaveText('1 / 500');
 
-        const captionedItem = items.filter({ hasText: 'The day we got engaged' });
-        await expect(captionedItem).toHaveCount(1);
-        await expect(captionedItem.locator('.gallery-caption')).toContainText('The day we got engaged');
-
-        await expect(items.nth(2)).toHaveAttribute('href', MOCK_PHOTOS[2].url);
-    });
-
-    test('gallery shows error state when the function fails', async ({ page }) => {
-        await page.route('**/site.config.json', async route => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify(MOCK_CONFIG)
-            });
-        });
-        await page.route('**/functions/v1/fetch-gallery', async route => {
-            await route.fulfill({
-                status: 500,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: false, error: 'Boom' })
-            });
-        });
-        await page.route('**/functions/v1/fetch-registry', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, items: [] })
-            });
-        });
-
-        await unlock(page);
-        await page.click('a[href="#gallery"]');
-        await expect(page.locator('#gallery')).toBeVisible();
-
-        const error = page.locator('#galleryError');
-        await expect(error).toBeVisible();
-        await expect(error).toContainText(/could not be loaded/i);
-    });
-
-    test('empty gallery shows coming-soon note', async ({ page }) => {
-        await page.route('**/site.config.json', async route => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify(MOCK_CONFIG)
-            });
-        });
-        await page.route('**/functions/v1/fetch-gallery', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, photos: [], count: 0 })
-            });
-        });
-        await page.route('**/functions/v1/fetch-registry', async route => {
-            await route.fulfill({
-                status: 200,
-                headers: {
-                    'access-control-allow-origin': '*',
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({ success: true, items: [] })
-            });
-        });
-
-        await unlock(page);
-        await page.click('a[href="#gallery"]');
-        await expect(page.locator('#gallery')).toBeVisible();
-
-        await expect(page.locator('#galleryGrid .gallery-empty')).toBeVisible();
-        await expect(page.locator('#galleryGrid .gallery-empty')).toContainText('Photos are coming soon.');
-        await expect(page.locator('#galleryGrid .gallery-item')).toHaveCount(0);
+        await expect(page.locator('#galleryDownload')).toHaveAttribute(
+            'href',
+            new RegExp(`${ORIGINALS_HOST}/originals/1-2080070\\.jpg$`)
+        );
     });
 });
